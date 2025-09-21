@@ -3,19 +3,16 @@ generator client {
 }
 
 datasource db {
-  provider = "postgresql"
-  url      = env("DATABASE_URL")
+  provider = "sqlite"
+  url      = "file:./dev.db"
 }
 
-enum Role { ADMIN DISPATCH TECH ACCOUNTING }
-enum LeadSource { CALL EMAIL WEBFORM REFERRAL }
-enum LeadStatus { NEW QUALIFIED WON LOST }
 
 model User {
   id        String  @id @default(cuid())
   email     String  @unique
   name      String?
-  role      Role    @default(DISPATCH)
+  role      String  @default("DISPATCH")
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 }
@@ -24,7 +21,7 @@ model Customer {
   id        String  @id @default(cuid())
   name      String
   primaryEmail String?
-  phones    String[]
+  phones    String?
   notes     String?
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -49,11 +46,11 @@ model Site {
 model Lead {
   id        String  @id @default(cuid())
   createdAt DateTime @default(now())
-  source    LeadSource
+  source    String
   fromEmail String?
   fromPhone String?
   summary   String
-  status    LeadStatus @default(NEW)
+  status    String @default("NEW")
   customer  Customer? @relation(fields: [customerId], references: [id])
   customerId String?
 }

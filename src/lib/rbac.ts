@@ -1,4 +1,4 @@
-import type { Role } from '@prisma/client'
+type Role = 'ADMIN' | 'DISPATCH' | 'TECH' | 'ACCOUNTING'
 
 export function can(role: Role, action: string): boolean {
   if (role === 'ADMIN') return true
@@ -7,6 +7,6 @@ export function can(role: Role, action: string): boolean {
     DISPATCH: ['lead:read','lead:create','lead:update','customer:read','customer:create'],
     TECH: ['lead:read','customer:read'],
     ACCOUNTING: ['invoice:read','invoice:update']
-  } as any
+  }
   return matrix[role]?.includes(action) ?? false
 }

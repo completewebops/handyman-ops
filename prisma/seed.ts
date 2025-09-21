@@ -3,7 +3,7 @@ const prisma = new PrismaClient()
 
 async function main() {
   const acme = await prisma.customer.create({
-    data: { name: 'ACME Homes', primaryEmail: 'owner@acme.test', phones: ['+1 555 0100'] }
+    data: { name: 'ACME Homes', primaryEmail: 'owner@acme.test', phones: '+1 555 0100' }
   })
 
   await prisma.lead.createMany({
