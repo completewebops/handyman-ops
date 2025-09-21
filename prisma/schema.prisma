@@ -1,0 +1,59 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role { ADMIN DISPATCH TECH ACCOUNTING }
+enum LeadSource { CALL EMAIL WEBFORM REFERRAL }
+enum LeadStatus { NEW QUALIFIED WON LOST }
+
+model User {
+  id        String  @id @default(cuid())
+  email     String  @unique
+  name      String?
+  role      Role    @default(DISPATCH)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Customer {
+  id        String  @id @default(cuid())
+  name      String
+  primaryEmail String?
+  phones    String[]
+  notes     String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  sites     Site[]
+  leads     Lead[]
+}
+
+model Site {
+  id        String  @id @default(cuid())
+  label     String
+  address   String
+  accessNotes String?
+  lat       Float?
+  lng       Float?
+  customer  Customer @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  customerId String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Lead {
+  id        String  @id @default(cuid())
+  createdAt DateTime @default(now())
+  source    LeadSource
+  fromEmail String?
+  fromPhone String?
+  summary   String
+  status    LeadStatus @default(NEW)
+  customer  Customer? @relation(fields: [customerId], references: [id])
+  customerId String?
+}
